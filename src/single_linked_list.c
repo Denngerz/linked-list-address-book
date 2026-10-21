@@ -91,6 +91,25 @@ uint8_t insert_node(SingleLinkedList *list, Node *new_node, int pos){
     return 1;
 }
 
+uint8_t pop_node_at(SingleLinkedList *list, int pos){
+    if(list == NULL){
+        fprintf(stderr, "pop_node_at: invalid parameters\n");
+        return 1;
+    }
+    if(pos >= list->size || pos < 0){
+        fprintf(stderr, "pop_node_at: invalid position\n");
+        return 1;
+    }
+
+    Node *current = list->head;
+
+    for(int i = 0; i < pos; i++){
+        current = current->next;
+    }
+    
+    return free_node(list, current);
+}
+
 uint8_t free_all_nodes(SingleLinkedList *list){
     if(list == NULL){
         fprintf(stderr, "free_all_nodes: invalid parameters\n");

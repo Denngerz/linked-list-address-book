@@ -125,6 +125,15 @@ uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos){
 }
 
 uint8_t address_book_delete_at(AddressBook *book, int pos){
+    if(book == NULL || pos < 0){
+        fprintf(stderr, "address_book_delete_at: invalid parameters\n");
+        return 1;
+    }
+
+    if(pop_node_at(book->list, pos) != 0){
+        return 1;
+    }
+
     return 0;
 }
 
