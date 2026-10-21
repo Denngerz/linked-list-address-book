@@ -38,8 +38,7 @@ int address_book_init(AddressBook *book, const char *file_path){
 
     if(fptr == NULL){
         perror("address_book_init: failed to open file");
-        free(book->list);
-        book->list = NULL;
+        address_book_clear(book);
         return 1;
     }
 
@@ -66,9 +65,7 @@ int address_book_init(AddressBook *book, const char *file_path){
 
 fail:
     fclose(fptr);
-    free_all_nodes(book->list);
-    free(book->list);
-    book->list = NULL;
+    address_book_clear(book);
     return 1;
 }
 
@@ -132,6 +129,17 @@ uint8_t address_book_delete_at(AddressBook *book, int pos){
 }
 
 uint8_t address_book_clear(AddressBook *book){
+    if(book == NULL){
+        fprintf(stderr, "address_book_clear: invalid parameters\n");
+        return 1;
+    }
+
+    if(free_all_nodes(book->list) != 0){
+        return 1;
+    }
+
+    free(book->list);
+    book->list = NULL;
     return 0;
 }
 
