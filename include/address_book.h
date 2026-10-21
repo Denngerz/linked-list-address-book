@@ -23,7 +23,7 @@ typedef struct AddressBook {
 int address_book_init(AddressBook *book, const char *file_path);
 void address_book_show(const AddressBook *book);
 uint8_t address_book_add(AddressBook *book, Address *addr);
-uint8_t address_book_add_at(AddressBook *book, const Address *addr, int pos);
+uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos);
 uint8_t address_book_delete_at(AddressBook *book, int pos);
 uint8_t address_book_clear(AddressBook *book);
 

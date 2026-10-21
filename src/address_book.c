@@ -103,10 +103,27 @@ uint8_t address_book_add(AddressBook *book, Address *addr){
         free(nodeptr);
         return 1;
     }
+
     return 0;
 }
 
-uint8_t address_book_add_at(AddressBook *book, const Address *addr, int pos){
+uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos){
+    if(book == NULL || addr == NULL || pos < 0){
+        fprintf(stderr, "address_book_add_at: invalid parameters\n");
+        return 1;
+    }
+
+    Node *nodeptr = create_node();
+    if(nodeptr == NULL){
+        return 1;
+    }
+
+    nodeptr->data = addr;
+    if(insert_node(book->list, nodeptr, pos) != 0){
+        free(nodeptr);
+        return 1;
+    }
+
     return 0;
 }
 
@@ -159,4 +176,5 @@ void address_show(const Address *addr){
         return;
     }
     printf("%s, %s, %s, %s\n", addr->name, addr->surname, addr->email, addr->phone_number);
+    printf("\n");
 }
