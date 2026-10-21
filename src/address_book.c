@@ -56,6 +56,7 @@ int address_book_init(AddressBook *book, const char *file_path){
         }
 
         if(address_book_add(book, addr) != 0){
+            free(addr);
             goto fail;
         }
     }
@@ -86,16 +87,19 @@ void address_book_show(const AddressBook *book){
     }
 }
 
-uint8_t address_book_add(AddressBook *book, const Address *addr){
+uint8_t address_book_add(AddressBook *book, Address *addr){
+    if(book == NULL || addr == NULL){
+        fprintf(stderr, "address_book_add: invalid parameters\n");
+        return 1;
+    }
+
     Node *nodeptr = create_node();
     if(nodeptr == NULL){
-        free(addr);
         return 1;
     }
 
     nodeptr->data = addr;
     if(append_node(book->list, nodeptr) != 0){
-        free(addr);
         free(nodeptr);
         return 1;
     }

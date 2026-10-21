@@ -47,6 +47,50 @@ uint8_t append_node(SingleLinkedList *list, Node *new_node){
     return 0;
 }
 
+uint8_t insert_node(SingleLinkedList *list, Node *new_node, int pos){
+    if(new_node == NULL || list == NULL){
+        fprintf(stderr, "insert_node: invalid parameters\n");
+        return 1;
+    }
+    if(pos > list->size || pos < 0){
+        fprintf(stderr, "insert_node: invalid position\n");
+        return 1;
+    }
+
+    Node *current = list->head;
+    Node *previous = NULL;
+
+    if(pos == list->size){
+        return append_node(list, new_node);
+    }
+
+    int counter = 0;
+    while (current != NULL) {
+        if(counter != pos){
+            previous = current;
+            current = current->next;
+        }
+        else{
+            if(previous != NULL){
+                previous->next = new_node;
+                new_node->next = current;
+                list->size += 1;
+                return 0;
+            }
+            else{
+                new_node->next = current;
+                list->head = new_node;
+                list->size += 1;
+                return 0;
+            }
+        }
+
+        ++counter;
+    }
+
+    return 1;
+}
+
 uint8_t free_all_nodes(SingleLinkedList *list){
     if(list == NULL){
         fprintf(stderr, "free_all_nodes: invalid parameters\n");
@@ -55,7 +99,7 @@ uint8_t free_all_nodes(SingleLinkedList *list){
 
     Node *current = list->head;
     while (current != NULL) {
-        Node *next = current->next;   // save it before freeing current
+        Node *next = current->next;
         free(current->data);
         free(current);
         current = next;
