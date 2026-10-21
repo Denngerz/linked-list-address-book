@@ -1,9 +1,74 @@
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 #include "address_book.h"
 
-int address_book_init(AddressBook *book, const char *file_path){
+static int parse_line(char *line, Address *out){
+    line[strcspn(line, "\r\n")] = '\0';
+
+    char *name = strtok(line, ",");
+    char *surname = strtok(NULL, ",");
+    char *email = strtok(NULL, ",");
+    char *phone_number = strtok(NULL, ",");
+    if(name == NULL || surname == NULL || email == NULL || phone_number == NULL){
+        return 1;
+    }
+
+    snprintf(out->name, sizeof(out->name), "%s", name);
+    snprintf(out->surname, sizeof(out->surname), "%s", surname);
+    snprintf(out->email, sizeof(out->email), "%s", email);
+    snprintf(out->phone_number, sizeof(out->phone_number), "%s", phone_number);
     return 0;
+}
+
+int address_book_init(AddressBook *book, const char *file_path){
+    if(book == NULL || file_path == NULL){
+        fprintf(stderr, "address_book_init: invalid parameters\n");
+        return 1;
+    }
+
+    book->list = create_single_linked_list();
+
+    if(book->list == NULL){
+        return 1;
+    }
+
+    FILE *fptr;
+    fptr = fopen(file_path, "r");
+
+    if(fptr == NULL){
+        perror("address_book_init: failed to open file");
+        free(book->list);
+        book->list = NULL;
+        return 1;
+    }
+
+    char line[1000];
+    while(fgets(line, sizeof(line), fptr)){
+        Address parsed;
+        if(parse_line(line, &parsed) != 0){
+            continue;
+        }
+
+        Address *addr = address_create_new(parsed.name, parsed.surname, parsed.email, parsed.phone_number);
+        if(addr == NULL){
+            goto fail;
+        }
+
+        if(address_book_add(book, addr) != 0){
+            goto fail;
+        }
+    }
+
+    fclose(fptr);
+    return 0;
+
+fail:
+    fclose(fptr);
+    free_all_nodes(book->list);
+    free(book->list);
+    book->list = NULL;
+    return 1;
 }
 
 void address_book_show(const AddressBook *book){
@@ -11,6 +76,18 @@ void address_book_show(const AddressBook *book){
 }
 
 uint8_t address_book_add(AddressBook *book, const Address *addr){
+    Node *nodeptr = create_node();
+    if(nodeptr == NULL){
+        free(addr);
+        return 1;
+    }
+
+    nodeptr->data = addr;
+    if(append_node(book->list, nodeptr) != 0){
+        free(addr);
+        free(nodeptr);
+        return 1;
+    }
     return 0;
 }
 
@@ -44,4 +121,19 @@ Address *address_book_find_by_email(const AddressBook *book, const char *email){
 
 Address *address_book_find_by_phone(const AddressBook *book, const char *phone){
     return NULL;
+}
+
+Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number){
+    Address *addrprt = malloc(sizeof(Address));
+    if(addrprt == NULL){
+        perror("address_create_new: malloc failed");
+        return NULL;
+    }
+
+    snprintf(addrprt->name, sizeof(addrprt->name), "%s", new_name);
+    snprintf(addrprt->surname, sizeof(addrprt->surname), "%s", new_surname);
+    snprintf(addrprt->email, sizeof(addrprt->email), "%s", email);
+    snprintf(addrprt->phone_number, sizeof(addrprt->phone_number), "%s", phone_number);
+
+    return addrprt;
 }

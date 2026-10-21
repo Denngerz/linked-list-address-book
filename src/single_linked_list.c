@@ -1,0 +1,98 @@
+#include <stdlib.h>
+#include <stdio.h>
+#include "single_linked_list.h"
+
+SingleLinkedList *create_single_linked_list(void){
+    SingleLinkedList *list = malloc(sizeof(SingleLinkedList));
+    if (list == NULL){
+        perror("create_single_linked_list: malloc failed");
+        return NULL;
+    }
+        
+    list->head = NULL;
+    list->size = 0;
+    return list;
+}
+
+Node *create_node(void){
+    Node *node = malloc(sizeof(Node));
+    if (node == NULL){
+        perror("create_node: malloc failed");
+        return NULL;
+    }
+        
+    node->next = NULL;
+    node->data = NULL;
+    return node;
+}
+
+uint8_t append_node(SingleLinkedList *list, Node *new_node){
+    if(list == NULL || new_node == NULL){
+        fprintf(stderr, "append_node: invalid parameters\n");
+        return 1;
+    }
+
+    if(list->head == NULL){
+        list->head = new_node;
+    }
+    else{
+        Node *current = list->head;
+        while (current->next != NULL){
+            current = current->next;
+        }
+        current->next = new_node;
+    }
+
+    list->size += 1;
+    return 0;
+}
+
+uint8_t free_all_nodes(SingleLinkedList *list){
+    if(list == NULL){
+        fprintf(stderr, "free_all_nodes: invalid parameters\n");
+        return 1;
+    }
+
+    Node *current = list->head;
+    while (current != NULL) {
+        Node *next = current->next;   // save it before freeing current
+        free(current->data);
+        free(current);
+        current = next;
+    }
+    list->head = NULL;
+    list->size = 0;
+
+    return 0;
+}
+
+uint8_t free_node(SingleLinkedList *list, Node *node){
+    if(list == NULL){
+        fprintf(stderr, "free_node: invalid parameters\n");
+        return 1;
+    }
+    
+    Node *current = list->head;
+    Node *previous = NULL;
+    while (current != NULL){
+        if(current != node){
+            previous = current;
+            current = current->next;
+        }
+        else{
+            if(previous == NULL){
+                list->head = current->next;
+            }
+            else{
+                previous->next = current->next;
+            }
+            free(current->data);
+            free(current);
+            list->size -= 1;
+            return 0;
+        }
+    }
+    return 1;
+}
+
+
