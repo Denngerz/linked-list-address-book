@@ -34,5 +34,6 @@ Address *address_book_find_by_email(const AddressBook *book, const char *email);
 Address *address_book_find_by_phone(const AddressBook *book, const char *phone);
 
 Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number);
+void address_show(const Address *addr);
 
 #endif

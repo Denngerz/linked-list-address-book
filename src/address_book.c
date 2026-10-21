@@ -72,7 +72,18 @@ fail:
 }
 
 void address_book_show(const AddressBook *book){
+    if(book == NULL || book->list == NULL){
+        fprintf(stderr, "address_book_show: invalid parameters\n");
+        return;
+    }
 
+    Node *current = book->list->head;
+
+    printf("===== Address Book ======\n");
+    while(current != NULL){
+        address_show(current->data);
+        current = current->next;
+    }
 }
 
 uint8_t address_book_add(AddressBook *book, const Address *addr){
@@ -136,4 +147,12 @@ Address *address_create_new(const char *new_name, const char *new_surname, const
     snprintf(addrprt->phone_number, sizeof(addrprt->phone_number), "%s", phone_number);
 
     return addrprt;
+}
+
+void address_show(const Address *addr){
+    if(addr == NULL){
+        fprintf(stderr, "address_show: invalid parameters\n");
+        return;
+    }
+    printf("%s, %s, %s, %s\n", addr->name, addr->surname, addr->email, addr->phone_number);
 }
