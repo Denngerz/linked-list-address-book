@@ -2,20 +2,25 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "address_book.h"
-#include "address_book_print.h"
-#include "user_interface.h"
-#include "menu_handle.h"
+#include "address_book_loop.h"
 
-int main(){
-    uint8_t status_code = 0;
-
-    char path[512];
+static char *create_path(char *buffer, size_t size){
     const char *home = getenv("HOME");
     if(home == NULL){
         fprintf(stderr, "HOME is not set\n");
+        return NULL;
+    }
+    snprintf(buffer, size, "%s/address_book.csv", home);
+
+    return buffer;
+}
+
+int main(void){
+    char buffer[512];
+    char* path = create_path(buffer, sizeof(buffer));
+    if(path == NULL){
         return 1;
     }
-    snprintf(path, sizeof(path), "%s/address_book.csv", home);
 
     AddressBook *address_book = create_address_book();
 
@@ -24,35 +29,10 @@ int main(){
         return 1;
     }
    
-    while (status_code == 0)
-    {
-        char buffer[1000];
-        print_text("Hello! Please enter 0 if you want to load your address book or enter 1 to exit the application\n");
-
-        if(get_user_input(buffer, sizeof(buffer))[0] == '1'){
-            printf("Exiting the application...\n");
-            status_code = 1;
-            continue;
-        }
-
-        printf("Initializing address book...\n");
-        if(address_book_init(address_book, path) == 1){
-            printf("Unable to initialize address book\n");
-            continue;
-        }
-
-        printf("Successfully initialized address book\n");
-        address_book_print(address_book);
-        
-        print_menu();
-    }
-
-    if(address_book_clear(address_book) != 0){
-        status_code = 2;
-    }
+    uint8_t status = run_loop(address_book, path);
 
     free(address_book);
     address_book = NULL;
 
-    return status_code == 2 ? 1 : 0;
+    return status;
 }
