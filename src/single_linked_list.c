@@ -158,4 +158,20 @@ uint8_t free_node(SingleLinkedList *list, Node *node){
     return 1;
 }
 
+Node *get_node_at(const SingleLinkedList *list, int pos){
+    if(list == NULL){
+        fprintf(stderr, "get_node_at: invalid parameters\n");
+        return NULL;
+    }
+    if(pos >= list->size || pos < 0){
+        fprintf(stderr, "get_node_at: invalid position\n");
+        return NULL;
+    }
 
+    Node *current = list->head;
+    for(int i = 0; i < pos; i++){
+        current = current->next;
+    }
+
+    return current;
+}

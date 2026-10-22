@@ -153,6 +153,16 @@ uint8_t address_book_clear(AddressBook *book){
 }
 
 Address *address_book_get_at(const AddressBook *book, int pos){
+    if(book == NULL || pos < 0){
+        fprintf(stderr, "address_book_get_at: invalid parameters\n");
+        return NULL;
+    }
+
+    Node *nodeptr = get_node_at(book->list, pos);
+    if(nodeptr != NULL){
+        return nodeptr->data;
+    }
+
     return NULL;
 }
 

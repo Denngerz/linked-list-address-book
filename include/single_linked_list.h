@@ -21,4 +21,6 @@ uint8_t pop_node_at(SingleLinkedList *list, int pos);
 uint8_t free_all_nodes(SingleLinkedList *list);
 uint8_t free_node(SingleLinkedList *list, Node *node);
 
+Node *get_node_at(const SingleLinkedList *list, int pos);
+
 #endif
