@@ -19,8 +19,12 @@ uint8_t run_loop(AddressBook *address_book, char* path){
     }
 
     print_text("Initializing address book...\n");
-    if(address_book_init(address_book, path) == 1){
+    int init_status = address_book_init(address_book, path);
+    if(init_status == 1){
         print_text("Unable to initialize address book\n");
+    }
+    else if(init_status == 2){
+        print_text("addresses.csv not found, starting with an empty address book\n");
     }
     else{
         print_text("Successfully initialized address book\n");
