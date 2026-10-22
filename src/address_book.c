@@ -53,9 +53,7 @@ int address_book_init(AddressBook *book, const char *file_path){
     fptr = fopen(file_path, "r");
 
     if(fptr == NULL){
-        perror("address_book_init: failed to open file");
-        address_book_clear(book);
-        return 1;
+        return 2;
     }
 
     char line[1000];

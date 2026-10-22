@@ -10,7 +10,7 @@ static char *create_path(char *buffer, size_t size){
         fprintf(stderr, "HOME is not set\n");
         return NULL;
     }
-    snprintf(buffer, size, "%s/address_book.csv", home);
+    snprintf(buffer, size, "%s/addresses.csv", home);
 
     return buffer;
 }
