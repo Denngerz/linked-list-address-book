@@ -166,16 +166,23 @@ Address *address_book_get_at(const AddressBook *book, int pos){
     return NULL;
 }
 
-Address *address_book_find_by_name(const AddressBook *book, const char *name){
-    if (book == NULL || name == NULL){
-        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
+static const char *get_name(const Address *a){return a->name;}
+static const char *get_surname(const Address *a){return a->surname;}
+static const char *get_email(const Address *a){return a->email;}
+static const char *get_phone(const Address *a){return a->phone_number;}
+
+static Address *find_by_field(const AddressBook *book, const char *value, 
+                                   const char *(*get_field)(const Address *), 
+                                   const char *caller){
+    if(book == NULL || book -> list == NULL || value == NULL){
+        fprintf(stderr, stderr, "%s: invalid parameters\n", caller);
         return NULL;
     }
 
     Node *nodeptr = book->list->head;
     for(int i = 0; i < book->list->size; i++){
         Address* data = nodeptr->data;
-        if(strcmp(data->name, name) == 0){
+        if(strcmp(get_field(data), value) == 0){
             return data;
         }
 
@@ -183,60 +190,22 @@ Address *address_book_find_by_name(const AddressBook *book, const char *name){
     }
 
     return NULL;
+}
+
+Address *address_book_find_by_name(const AddressBook *book, const char *name){
+    return find_by_field(book, name, get_name, __func__);
 }
 
 Address *address_book_find_by_surname(const AddressBook *book, const char *surname){
-    if (book == NULL || surname == NULL){
-        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
-        return NULL;
-    }
-
-    Node *nodeptr = book->list->head;
-    for(int i = 0; i < book->list->size; i++){
-        Address* data = nodeptr->data;
-        if(strcmp(data->surname, surname) == 0){
-            return data;
-        }
-
-        nodeptr = nodeptr->next;
-    }
-    return NULL;
+    return find_by_field(book, surname, get_surname, __func__);
 }
 
 Address *address_book_find_by_email(const AddressBook *book, const char *email){
-    if (book == NULL || email == NULL){
-        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
-        return NULL;
-    }
-
-    Node *nodeptr = book->list->head;
-    for(int i = 0; i < book->list->size; i++){
-        Address* data = nodeptr->data;
-        if(strcmp(data->email, email) == 0){
-            return data;
-        }
-
-        nodeptr = nodeptr->next;
-    }
-    return NULL;
+    return find_by_field(book, email, get_email, __func__);
 }
 
 Address *address_book_find_by_phone(const AddressBook *book, const char *phone){
-    if (book == NULL || phone == NULL){
-        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
-        return NULL;
-    }
-
-    Node *nodeptr = book->list->head;
-    for(int i = 0; i < book->list->size; i++){
-        Address* data = nodeptr->data;
-        if(strcmp(data->phone_number, phone) == 0){
-            return data;
-        }
-
-        nodeptr = nodeptr->next;
-    }
-    return NULL;
+    return find_by_field(book, phone, get_phone, __func__);
 }
 
 Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number){
