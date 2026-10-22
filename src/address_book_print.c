@@ -11,7 +11,7 @@ void address_book_print(const AddressBook *book){
     Node *current = book->list->head;
 
     printf("===== Address Book ======\n");
-    for(int i = 0; i < book->list->size; i++){
+    for(int i = 1; i <= book->list->size; i++){
         address_print(current->data, i);
         current = current->next;
     }

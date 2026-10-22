@@ -28,11 +28,15 @@ uint8_t address_book_delete_at(AddressBook *book, int pos);
 uint8_t address_book_clear(AddressBook *book);
 
 Address *address_book_get_at(const AddressBook *book, int pos);
-Address *address_book_find_by_name(const AddressBook *book, const char *name);
-Address *address_book_find_by_surname(const AddressBook *book, const char *surname);
-Address *address_book_find_by_email(const AddressBook *book, const char *email);
-Address *address_book_find_by_phone(const AddressBook *book, const char *phone);
+Address *address_book_find_by_name(const AddressBook *book, const char *name, int *pos);
+Address *address_book_find_by_surname(const AddressBook *book, const char *surname, int *pos);
+Address *address_book_find_by_email(const AddressBook *book, const char *email, int *pos);
+Address *address_book_find_by_phone(const AddressBook *book, const char *phone, int *pos);
 
 Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number);
+
+Address *find_by_field(const AddressBook *book, const char *value, 
+                        const char *(*get_field)(const Address *), 
+                        const char *caller, int *pos);
 
 #endif

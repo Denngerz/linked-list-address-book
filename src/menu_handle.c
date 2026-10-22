@@ -66,16 +66,48 @@ static uint8_t read_field(const char *prompt, char *buffer, int size){
     return 0;
 }
 
+static char *read_name(char *buffer, int size){
+    if(read_field("Enter name: ", buffer, size) != 0){
+        return NULL;
+    }
+
+    return buffer;
+}
+
+static char *read_surname(char *buffer, int size){
+    if(read_field("Enter surname: ", buffer, size) != 0){
+        return NULL;
+    }
+
+    return buffer;
+}
+
+static char *read_email(char *buffer, int size){
+    if(read_field("Enter email: ", buffer, size) != 0){
+        return NULL;
+    }
+
+    return buffer;
+}
+
+static char *read_phone_number(char *buffer, int size){
+    if(read_field("Enter phone number: ", buffer, size) != 0){
+        return NULL;
+    }
+
+    return buffer;
+}
+
 static Address *read_address(void){
     char name[ADDRESS_NAME_SIZE];
     char surname[ADDRESS_SURNAME_SIZE];
     char email[ADDRESS_EMAIL_SIZE];
     char phone_number[ADDRESS_PHONE_SIZE];
 
-    if(read_field("Enter name: ", name, sizeof(name)) != 0 ||
-       read_field("Enter surname: ", surname, sizeof(surname)) != 0 ||
-       read_field("Enter email: ", email, sizeof(email)) != 0 ||
-       read_field("Enter phone number: ", phone_number, sizeof(phone_number)) != 0){
+    if(read_name(name, sizeof(name)) == NULL ||
+       read_surname(surname, sizeof(surname)) == NULL ||
+       read_email(email, sizeof(email)) == NULL ||
+       read_phone_number(phone_number, sizeof(phone_number)) == NULL){
         return NULL;
     }
 
@@ -96,8 +128,8 @@ static int read_position(int max_position){
         return -1;
     }
 
-    if(selected < 0 || selected > max_position){
-        fprintf(stderr, "read_position: position out of range (0-%d)\n", max_position);
+    if(selected < 1 || selected > max_position){
+        fprintf(stderr, "read_position: position out of range (1-%d)\n", max_position);
         return -1;
     }
 
@@ -116,37 +148,132 @@ uint8_t add_address_handle(AddressBook *book){
 uint8_t add_address_at_handle(AddressBook *book){   
     Address *address = read_address();
     int pos = read_position(book->list->size);
-    if(address_book_add_at(book, address, pos) != 0){
+    if(pos == -1){
         free(address);
         return 1;
     }
+
+    if(address_book_add_at(book, address, pos - 1) != 0){
+        free(address);
+        return 1;
+    }
+
     return 0;
 }
 
 uint8_t delete_address_at_handle(AddressBook *book){
-    return 0;
+    int pos = read_position(book->list->size);
+    if(pos == -1){
+        return 1;
+    }
+
+    return address_book_delete_at(book, pos - 1);
 }
 
 uint8_t clear_book_handle(AddressBook *book){
-    return 0;
+    return address_book_clear(book);
 }
 
 uint8_t get_address_at_handle(const AddressBook *book){
+    int pos = read_position(book->list->size);
+
+    if(pos == -1){
+        return 1;
+    }
+
+    Address *address = address_book_get_at(book, pos - 1);
+    if(address == NULL){
+        return 1;
+    }
+    address_print(address, pos);
+
     return 0;
 }
 
 uint8_t find_by_name_handle(const AddressBook *book){
+    char buffer[ADDRESS_NAME_SIZE];
+    int pos = 0;
+
+    char *name = read_name(buffer, sizeof(buffer));
+    if(name == NULL){
+        fprintf(stderr, "find_by_name_handle: invalid name\n");
+        return 1;
+    }
+
+    Address *address = address_book_find_by_name(book, name, &pos);
+
+    if(address == NULL){
+        fprintf(stderr, "find_by_name_handle: unable to find address\n");
+        return 1;
+    }
+
+    address_print(address, pos + 1);
+
     return 0;
 }
 
 uint8_t find_by_surname_handle(const AddressBook *book){
+    char buffer[ADDRESS_SURNAME_SIZE];
+    int pos = 0;
+
+    char *surname = read_surname(buffer, sizeof(buffer));
+    if(surname == NULL){
+        fprintf(stderr, "find_by_surname_handle: invalid surname\n");
+        return 1;
+    }
+
+    Address *address = address_book_find_by_surname(book, surname, &pos);
+
+    if(address == NULL){
+        fprintf(stderr, "find_by_surname_handle: unable to find address\n");
+        return 1;
+    }
+
+    address_print(address, pos + 1);
+
     return 0;
 }
 
 uint8_t find_by_email_handle(const AddressBook *book){
+    char buffer[ADDRESS_EMAIL_SIZE];
+    int pos = 0;
+
+    char *email = read_email(buffer, sizeof(buffer));
+    if(email == NULL){
+        fprintf(stderr, "find_by_email_handle: invalid email\n");
+        return 1;
+    }
+
+    Address *address = address_book_find_by_email(book, email, &pos);
+
+    if(address == NULL){
+        fprintf(stderr, "find_by_email_handle: unable to find address\n");
+        return 1;
+    }
+
+    address_print(address, pos + 1);
+
     return 0;
 }   
 
 uint8_t find_by_phone_handle(const AddressBook *book){
+    char buffer[ADDRESS_PHONE_SIZE];
+    int pos = 0;
+
+    char *phone_number = read_phone_number(buffer, sizeof(buffer));
+    if(phone_number == NULL){
+        fprintf(stderr, "find_by_phone_handle: invalid phone number\n");
+        return 1;
+    }
+
+    Address *address = address_book_find_by_phone(book, phone_number, &pos);
+
+    if(address == NULL){
+        fprintf(stderr, "find_by_phone_handle: unable to find address\n");
+        return 1;
+    }
+
+    address_print(address, pos + 1);
+
     return 0;
 }

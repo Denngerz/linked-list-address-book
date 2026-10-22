@@ -176,9 +176,9 @@ static const char *get_surname(const Address *a){return a->surname;}
 static const char *get_email(const Address *a){return a->email;}
 static const char *get_phone(const Address *a){return a->phone_number;}
 
-static Address *find_by_field(const AddressBook *book, const char *value, 
-                                   const char *(*get_field)(const Address *), 
-                                   const char *caller){
+Address *find_by_field(const AddressBook *book, const char *value, 
+                        const char *(*get_field)(const Address *), 
+                        const char *caller, int *pos){
     if(book == NULL || book -> list == NULL || value == NULL){
         fprintf(stderr, "%s: invalid parameters\n", caller);
         return NULL;
@@ -188,6 +188,9 @@ static Address *find_by_field(const AddressBook *book, const char *value,
     for(int i = 0; i < book->list->size; i++){
         Address* data = nodeptr->data;
         if(strcmp(get_field(data), value) == 0){
+            if(pos != NULL){
+                *pos = i;
+            }
             return data;
         }
 
@@ -197,20 +200,20 @@ static Address *find_by_field(const AddressBook *book, const char *value,
     return NULL;
 }
 
-Address *address_book_find_by_name(const AddressBook *book, const char *name){
-    return find_by_field(book, name, get_name, __func__);
+Address *address_book_find_by_name(const AddressBook *book, const char *name, int *pos){
+    return find_by_field(book, name, get_name, __func__, pos);
 }
 
-Address *address_book_find_by_surname(const AddressBook *book, const char *surname){
-    return find_by_field(book, surname, get_surname, __func__);
+Address *address_book_find_by_surname(const AddressBook *book, const char *surname, int *pos){
+    return find_by_field(book, surname, get_surname, __func__, pos);
 }
 
-Address *address_book_find_by_email(const AddressBook *book, const char *email){
-    return find_by_field(book, email, get_email, __func__);
+Address *address_book_find_by_email(const AddressBook *book, const char *email, int *pos){
+    return find_by_field(book, email, get_email, __func__, pos);
 }
 
-Address *address_book_find_by_phone(const AddressBook *book, const char *phone){
-    return find_by_field(book, phone, get_phone, __func__);
+Address *address_book_find_by_phone(const AddressBook *book, const char *phone, int *pos){
+    return find_by_field(book, phone, get_phone, __func__, pos);
 }
 
 Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number){
