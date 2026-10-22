@@ -167,18 +167,75 @@ Address *address_book_get_at(const AddressBook *book, int pos){
 }
 
 Address *address_book_find_by_name(const AddressBook *book, const char *name){
+    if (book == NULL || name == NULL){
+        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
+        return NULL;
+    }
+
+    Node *nodeptr = book->list->head;
+    for(int i = 0; i < book->list->size; i++){
+        Address* data = nodeptr->data;
+        if(strcmp(data->name, name) == 0){
+            return data;
+        }
+
+        nodeptr = nodeptr->next;
+    }
+
     return NULL;
 }
 
 Address *address_book_find_by_surname(const AddressBook *book, const char *surname){
+    if (book == NULL || surname == NULL){
+        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
+        return NULL;
+    }
+
+    Node *nodeptr = book->list->head;
+    for(int i = 0; i < book->list->size; i++){
+        Address* data = nodeptr->data;
+        if(strcmp(data->surname, surname) == 0){
+            return data;
+        }
+
+        nodeptr = nodeptr->next;
+    }
     return NULL;
 }
 
 Address *address_book_find_by_email(const AddressBook *book, const char *email){
+    if (book == NULL || email == NULL){
+        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
+        return NULL;
+    }
+
+    Node *nodeptr = book->list->head;
+    for(int i = 0; i < book->list->size; i++){
+        Address* data = nodeptr->data;
+        if(strcmp(data->email, email) == 0){
+            return data;
+        }
+
+        nodeptr = nodeptr->next;
+    }
     return NULL;
 }
 
 Address *address_book_find_by_phone(const AddressBook *book, const char *phone){
+    if (book == NULL || phone == NULL){
+        fprintf(stderr, "address_book_find_by_name: invalid parameters\n");
+        return NULL;
+    }
+
+    Node *nodeptr = book->list->head;
+    for(int i = 0; i < book->list->size; i++){
+        Address* data = nodeptr->data;
+        if(strcmp(data->phone_number, phone) == 0){
+            return data;
+        }
+
+        nodeptr = nodeptr->next;
+    }
     return NULL;
 }
 
