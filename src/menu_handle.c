@@ -213,14 +213,18 @@ uint8_t find_by_name_handle(const AddressBook *book){
         return 1;
     }
 
-    Address *address = address_book_find_by_name(book, name, &pos);
+    int found = 0;
+    Address *address = address_book_find_by_name(book, name, 0, &pos);
+    while(address != NULL){
+        address_print(address, pos + 1);
+        found++;
+        address = address_book_find_by_name(book, name, pos + 1, &pos);
+    }
 
-    if(address == NULL){
+    if(found == 0){
         fprintf(stderr, "find_by_name_handle: unable to find address\n");
         return 1;
     }
-
-    address_print(address, pos + 1);
 
     return 0;
 }
@@ -235,14 +239,18 @@ uint8_t find_by_surname_handle(const AddressBook *book){
         return 1;
     }
 
-    Address *address = address_book_find_by_surname(book, surname, &pos);
+    int found = 0;
+    Address *address = address_book_find_by_surname(book, surname, 0, &pos);
+    while(address != NULL){
+        address_print(address, pos + 1);
+        found++;
+        address = address_book_find_by_surname(book, surname, pos + 1, &pos);
+    }
 
-    if(address == NULL){
+    if(found == 0){
         fprintf(stderr, "find_by_surname_handle: unable to find address\n");
         return 1;
     }
-
-    address_print(address, pos + 1);
 
     return 0;
 }
@@ -257,14 +265,18 @@ uint8_t find_by_email_handle(const AddressBook *book){
         return 1;
     }
 
-    Address *address = address_book_find_by_email(book, email, &pos);
+    int found = 0;
+    Address *address = address_book_find_by_email(book, email, 0, &pos);
+    while(address != NULL){
+        address_print(address, pos + 1);
+        found++;
+        address = address_book_find_by_email(book, email, pos + 1, &pos);
+    }
 
-    if(address == NULL){
+    if(found == 0){
         fprintf(stderr, "find_by_email_handle: unable to find address\n");
         return 1;
     }
-
-    address_print(address, pos + 1);
 
     return 0;
 }   
@@ -279,14 +291,18 @@ uint8_t find_by_phone_handle(const AddressBook *book){
         return 1;
     }
 
-    Address *address = address_book_find_by_phone(book, phone_number, &pos);
+    int found = 0;
+    Address *address = address_book_find_by_phone(book, phone_number, 0, &pos);
+    while(address != NULL){
+        address_print(address, pos + 1);
+        found++;
+        address = address_book_find_by_phone(book, phone_number, pos + 1, &pos);
+    }
 
-    if(address == NULL){
+    if(found == 0){
         fprintf(stderr, "find_by_phone_handle: unable to find address\n");
         return 1;
     }
-
-    address_print(address, pos + 1);
 
     return 0;
 }
