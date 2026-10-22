@@ -69,21 +69,6 @@ fail:
     return 1;
 }
 
-void address_book_show(const AddressBook *book){
-    if(book == NULL || book->list == NULL){
-        fprintf(stderr, "address_book_show: invalid parameters\n");
-        return;
-    }
-
-    Node *current = book->list->head;
-
-    printf("===== Address Book ======\n");
-    while(current != NULL){
-        address_show(current->data);
-        current = current->next;
-    }
-}
-
 uint8_t address_book_add(AddressBook *book, Address *addr){
     if(book == NULL || addr == NULL){
         fprintf(stderr, "address_book_add: invalid parameters\n");
@@ -175,7 +160,7 @@ static Address *find_by_field(const AddressBook *book, const char *value,
                                    const char *(*get_field)(const Address *), 
                                    const char *caller){
     if(book == NULL || book -> list == NULL || value == NULL){
-        fprintf(stderr, stderr, "%s: invalid parameters\n", caller);
+        fprintf(stderr, "%s: invalid parameters\n", caller);
         return NULL;
     }
 
@@ -221,13 +206,4 @@ Address *address_create_new(const char *new_name, const char *new_surname, const
     snprintf(addrprt->phone_number, sizeof(addrprt->phone_number), "%s", phone_number);
 
     return addrprt;
-}
-
-void address_show(const Address *addr){
-    if(addr == NULL){
-        fprintf(stderr, "address_show: invalid parameters\n");
-        return;
-    }
-    printf("%s, %s, %s, %s\n", addr->name, addr->surname, addr->email, addr->phone_number);
-    printf("\n");
 }
