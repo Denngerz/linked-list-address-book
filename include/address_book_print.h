@@ -3,7 +3,7 @@
 
 #include "address_book.h"
 
-void address_book_show(const AddressBook *book);
-void address_show(const Address *addr, const int pos);
+void address_book_print(const AddressBook *book);
+void address_print(const Address *addr, const int pos);
 
 #endif

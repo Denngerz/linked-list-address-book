@@ -1,9 +1,9 @@
 #include <stdint.h>
-#include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "address_book.h"
 #include "address_book_print.h"
+#include "user_interface.h"
 
 int main(){
     uint8_t status_code = 0;
@@ -26,10 +26,9 @@ int main(){
     while (status_code == 0)
     {
         char buffer[1000];
-        printf("Hello! Please enter 0 if you want to load your address book or enter 1 to exit the application\n");
-        fgets (buffer, sizeof(buffer), stdin);
+        print_greeting();
 
-        if(buffer[0] =='1'){
+        if(get_user_input(buffer, sizeof(buffer))[0] == '1'){
             printf("Exiting the application...\n");
             status_code = 1;
             continue;
@@ -42,8 +41,9 @@ int main(){
         }
 
         printf("Successfully initialized address book\n");
-        address_book_show(address_book);
-        fgets (buffer, sizeof(buffer), stdin);
+        address_book_print(address_book);
+        
+        print_menu();
     }
 
     if(address_book_clear(address_book) != 0){
