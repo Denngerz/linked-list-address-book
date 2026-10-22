@@ -3,9 +3,7 @@
 
 #include "address_book.h"
 
-void print_greeting(void);
-void print_menu(void);
+void print_text(const char *text);
 char *get_user_input(char *buffer, int size);
-
 
 #endif

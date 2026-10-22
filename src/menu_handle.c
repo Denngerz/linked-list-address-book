@@ -3,6 +3,14 @@
 #include "menu_handle.h"
 #include "address_book.h"
 #include "address_book_print.h"
+#include "user_interface.h"
+
+void print_menu(void){
+        print_text("Choose action:");
+        print_text("\n1. Display all records in address book  \n2. Add new address to the book \n3. Add new address at position");
+        print_text("\n4. Delete address at position \n5. Clear whole asset book \n6. Get address by pos");
+        print_text("\n7. Find address by name \n8. Find address by surname \n9. Find address by email \n10. Find address by phone number");
+}
 
 uint8_t handle_choice(char* choice, AddressBook *book){
     if(choice == NULL){
@@ -47,15 +55,71 @@ uint8_t handle_choice(char* choice, AddressBook *book){
     }
 }
 
+static uint8_t read_field(const char *prompt, char *buffer, int size){
+    print_text(prompt);
+
+    if(get_user_input(buffer, size) == NULL){
+        fprintf(stderr, "read_field: unable to read input\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+static Address *read_address(void){
+    char name[ADDRESS_NAME_SIZE];
+    char surname[ADDRESS_SURNAME_SIZE];
+    char email[ADDRESS_EMAIL_SIZE];
+    char phone_number[ADDRESS_PHONE_SIZE];
+
+    if(read_field("Enter name: ", name, sizeof(name)) != 0 ||
+       read_field("Enter surname: ", surname, sizeof(surname)) != 0 ||
+       read_field("Enter email: ", email, sizeof(email)) != 0 ||
+       read_field("Enter phone number: ", phone_number, sizeof(phone_number)) != 0){
+        return NULL;
+    }
+
+    return address_create_new(name, surname, email, phone_number);
+}
+
+static int read_position(int max_position){
+    char position[16];
+
+    if(read_field("Enter position: ", position, sizeof(position)) != 0){
+        return -1;
+    }
+
+    char *end;
+    long selected = strtol(position, &end, 10);
+    if(end == position || *end != '\0'){
+        fprintf(stderr, "read_position: invalid position\n");
+        return -1;
+    }
+
+    if(selected < 0 || selected > max_position){
+        fprintf(stderr, "read_position: position out of range (0-%d)\n", max_position);
+        return -1;
+    }
+
+    return (int)selected;
+}
+
 uint8_t display_book_handle(const AddressBook *book){
+    address_book_print(book);
     return 0;
 }
 
 uint8_t add_address_handle(AddressBook *book){
-    return 0;
+    return address_book_add(book, read_address());
 }
 
-uint8_t add_address_at_handle(AddressBook *book){
+uint8_t add_address_at_handle(AddressBook *book){   
+    Address *address = read_address();
+    int pos = read_position(book->list->size);
+    if(address_book_add_at(book, address, pos) != 0){
+        free(address);
+        return 1;
+    }
     return 0;
 }
 

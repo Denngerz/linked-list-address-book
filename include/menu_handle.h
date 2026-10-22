@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include "address_book.h"
 
+void print_menu(void);
+
 uint8_t handle_choice(char* choice, AddressBook *book);
 
 uint8_t display_book_handle(const AddressBook *book);

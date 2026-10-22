@@ -4,6 +4,7 @@
 #include "address_book.h"
 #include "address_book_print.h"
 #include "user_interface.h"
+#include "menu_handle.h"
 
 int main(){
     uint8_t status_code = 0;
@@ -26,7 +27,7 @@ int main(){
     while (status_code == 0)
     {
         char buffer[1000];
-        print_greeting();
+        print_line("Hello! Please enter 0 if you want to load your address book or enter 1 to exit the application\n");
 
         if(get_user_input(buffer, sizeof(buffer))[0] == '1'){
             printf("Exiting the application...\n");
