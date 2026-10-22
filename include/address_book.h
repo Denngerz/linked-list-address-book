@@ -20,6 +20,7 @@ typedef struct AddressBook {
     SingleLinkedList *list;
 } AddressBook;
 
+AddressBook *create_address_book(void);
 int address_book_init(AddressBook *book, const char *file_path);
 uint8_t address_book_add(AddressBook *book, Address *addr);
 uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos);

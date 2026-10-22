@@ -3,6 +3,17 @@
 #include <stdio.h>
 #include "address_book.h"
 
+AddressBook *create_address_book(void){
+    AddressBook *address_book = malloc(sizeof(AddressBook));
+    if(address_book == NULL){
+        perror("create_address_book: failed to create AddressBook");
+        return NULL;
+    }
+
+    address_book->list = NULL;
+    return address_book;
+}
+
 static int parse_line(char *line, Address *out){
     line[strcspn(line, "\r\n")] = '\0';
 
@@ -24,6 +35,11 @@ static int parse_line(char *line, Address *out){
 int address_book_init(AddressBook *book, const char *file_path){
     if(book == NULL || file_path == NULL){
         fprintf(stderr, "address_book_init: invalid parameters\n");
+        return 1;
+    }
+
+    if(address_book_clear(book) != 0){
+        fprintf(stderr, "address_book_init: unable to clear book\n");
         return 1;
     }
 
@@ -126,6 +142,10 @@ uint8_t address_book_clear(AddressBook *book){
     if(book == NULL){
         fprintf(stderr, "address_book_clear: invalid parameters\n");
         return 1;
+    }
+
+    if(book->list == NULL){
+        return 0;
     }
 
     if(free_all_nodes(book->list) != 0){
