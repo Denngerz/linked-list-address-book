@@ -157,6 +157,15 @@ uint8_t address_book_clear(AddressBook *book){
     return 0;
 }
 
+uint8_t address_book_remove_all(AddressBook *book){
+    if(book == NULL || book->list == NULL){
+        fprintf(stderr, "address_book_remove_all: invalid parameters\n");
+        return 1;
+    }
+
+    return free_all_nodes(book->list);
+}
+
 Address *address_book_get_at(const AddressBook *book, int pos){
     if(book == NULL || pos < 0){
         fprintf(stderr, "address_book_get_at: invalid parameters\n");

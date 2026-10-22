@@ -26,6 +26,7 @@ uint8_t address_book_add(AddressBook *book, Address *addr);
 uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos);
 uint8_t address_book_delete_at(AddressBook *book, int pos);
 uint8_t address_book_clear(AddressBook *book);
+uint8_t address_book_remove_all(AddressBook *book);
 
 Address *address_book_get_at(const AddressBook *book, int pos);
 Address *address_book_find_by_name(const AddressBook *book, const char *name, int *pos);

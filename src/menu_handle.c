@@ -7,6 +7,7 @@
 
 void print_menu(void){
         print_text("Choose action:");
+        print_text("\n0. Exit application");
         print_text("\n1. Display all records in address book  \n2. Add new address to the book \n3. Add new address at position");
         print_text("\n4. Delete address at position \n5. Clear whole asset book \n6. Get address by pos");
         print_text("\n7. Find address by name \n8. Find address by surname \n9. Find address by email \n10. Find address by phone number");
@@ -28,6 +29,8 @@ uint8_t handle_choice(char* choice, AddressBook *book){
 
     switch (selected)
     {
+    case 0:
+        return 2;
     case 1:
         return display_book_handle(book);
     case 2:
@@ -142,12 +145,22 @@ uint8_t display_book_handle(const AddressBook *book){
 }
 
 uint8_t add_address_handle(AddressBook *book){
-    return address_book_add(book, read_address());
+    Address *address = read_address();
+    if(address == NULL){
+        return 1;
+    }
+
+    if(address_book_add(book, address) != 0){
+        free(address);
+        return 1;
+    }
+
+    return 0;
 }
 
 uint8_t add_address_at_handle(AddressBook *book){   
     Address *address = read_address();
-    int pos = read_position(book->list->size);
+    int pos = read_position(book->list->size + 1);
     if(pos == -1){
         free(address);
         return 1;
@@ -171,7 +184,7 @@ uint8_t delete_address_at_handle(AddressBook *book){
 }
 
 uint8_t clear_book_handle(AddressBook *book){
-    return address_book_clear(book);
+    return address_book_remove_all(book);
 }
 
 uint8_t get_address_at_handle(const AddressBook *book){
