@@ -1,10 +1,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <signal.h>
 #include "address_book.h"
 #include "address_book_loop.h"
 
-static char *create_path(char *buffer, size_t size){
+static char *build_address_book_path(char *buffer, size_t size){
     const char *home = getenv("HOME");
     if(home == NULL){
         fprintf(stderr, "HOME is not set\n");
@@ -16,8 +17,12 @@ static char *create_path(char *buffer, size_t size){
 }
 
 int main(void){
+    if(register_signal_handlers() != 0){
+        return 1;
+    }
+
     char buffer[512];
-    char* path = create_path(buffer, sizeof(buffer));
+    char* path = build_address_book_path(buffer, sizeof(buffer));
     if(path == NULL){
         return 1;
     }
