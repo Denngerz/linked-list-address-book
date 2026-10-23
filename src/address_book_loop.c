@@ -1,17 +1,39 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <signal.h>
 #include "address_book_loop.h"
 #include "menu_handle.h"
 #include "user_interface.h"
 #include "address_book_print.h"
 
-uint8_t run_loop(AddressBook *address_book, char* path){
+static volatile sig_atomic_t stop_requested = 0;
+
+static void handle_stop_signal(int signo){
+    (void)signo;
+    stop_requested = 1;
+}
+
+uint8_t register_signal_handlers(void){
+    struct sigaction sa = {0};
+    sa.sa_handler = handle_stop_signal;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+
+    if(sigaction(SIGINT, &sa, NULL) == -1 || sigaction(SIGTERM, &sa, NULL) == -1 || sigaction(SIGQUIT, &sa, NULL) == -1){
+        perror("main: sigaction");
+        return 1;
+    }
+
+    return 0;
+}
+
+uint8_t run_loop(AddressBook *address_book, char* path){    
     char buffer[1000];
     print_text("\n======= Hello! Please enter 1 if you want to load your address book or enter 0 to exit the application =======\n");
 
     char* user_choice = get_user_input(buffer, sizeof(buffer));
-    if(user_choice == NULL){
+    if(user_choice == NULL || stop_requested){
         goto exit;
     }
     if(user_choice[0] == '0'){
@@ -32,6 +54,11 @@ uint8_t run_loop(AddressBook *address_book, char* path){
 
     print_text("Click any key to continue");
     get_user_input(buffer, sizeof(buffer));
+
+    if(stop_requested){
+        goto exit;
+    } 
+
     system("clear");
 
     while (1){
@@ -43,12 +70,17 @@ uint8_t run_loop(AddressBook *address_book, char* path){
             break;
         }
         
-        if(handle_choice(user_choice, address_book) == 2){
+        if(handle_choice(user_choice, address_book) == 2 || stop_requested){
             break;
         }
 
         print_text("Click any key to continue");
         get_user_input(buffer, sizeof(buffer));
+
+        if(stop_requested){
+            break;
+        }
+
         system("clear");
     }
 
