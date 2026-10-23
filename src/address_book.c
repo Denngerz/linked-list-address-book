@@ -242,16 +242,16 @@ Address *address_book_find_by_phone(const AddressBook *book, const char *phone, 
 }
 
 Address *address_create_new(const char *new_name, const char *new_surname, const char *email, const char *phone_number){
-    Address *addrprt = malloc(sizeof(Address));
-    if(addrprt == NULL){
+    Address *addrptr = malloc(sizeof(Address));
+    if(addrptr == NULL){
         perror("address_create_new: malloc failed");
         return NULL;
     }
 
-    snprintf(addrprt->name, sizeof(addrprt->name), "%s", new_name);
-    snprintf(addrprt->surname, sizeof(addrprt->surname), "%s", new_surname);
-    snprintf(addrprt->email, sizeof(addrprt->email), "%s", email);
-    snprintf(addrprt->phone_number, sizeof(addrprt->phone_number), "%s", phone_number);
+    snprintf(addrptr->name, sizeof(addrptr->name), "%s", new_name);
+    snprintf(addrptr->surname, sizeof(addrptr->surname), "%s", new_surname);
+    snprintf(addrptr->email, sizeof(addrptr->email), "%s", email);
+    snprintf(addrptr->phone_number, sizeof(addrptr->phone_number), "%s", phone_number);
 
-    return addrprt;
+    return addrptr;
 }

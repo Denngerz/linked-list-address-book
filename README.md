@@ -11,10 +11,11 @@ A console address book written in C. Contacts are loaded from a CSV file into a 
 - Get a contact by position
 - Find a contact by name, surname, email or phone number
 - Clear the whole address book
+- Exit cleanly, freeing all memory, on `Ctrl+C` (`SIGINT`), `SIGTERM` or `SIGQUIT`
 
 ## Requirements
 
-- GCC (or any C99 compiler)
+- GCC or Clang with the default GNU C standard (the code uses POSIX `sigaction`, so a strict `-std=c99` build is not supported)
 - Linux or macOS terminal
 
 ## Build
@@ -30,6 +31,8 @@ The application reads contacts from `addresses.csv` in your home directory. Copy
 ```
 cp addresses.csv ~/addresses.csv
 ```
+
+If the file is missing, or loading it fails, the application starts with an empty address book.
 
 Each line is one contact, with no header line:
 
@@ -72,4 +75,6 @@ Positions start from `1`.
 | `src/address_book.c` | Address book API: loading, adding, deleting, searching |
 | `src/address_book_print.c` | Printing addresses and the whole book |
 | `src/single_linked_list.c` | Singly linked list implementation |
+| `src/list_error.c` | Linked list error codes (based on wolfSSL error codes) and their messages |
+| `include/` | Header files for all modules |
 | `addresses.csv` | Template address book file |
