@@ -21,7 +21,7 @@ uint8_t register_signal_handlers(void){
     sa.sa_flags = 0;
 
     if(sigaction(SIGINT, &sa, NULL) == -1 || sigaction(SIGTERM, &sa, NULL) == -1 || sigaction(SIGQUIT, &sa, NULL) == -1){
-        perror("main: sigaction");
+        perror("register_signal_handlers: sigaction");
         return 1;
     }
 

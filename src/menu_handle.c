@@ -9,7 +9,7 @@ void print_menu(void){
         print_text("Choose action:");
         print_text("\n0. Exit application");
         print_text("\n1. Display all records in address book  \n2. Add new address to the book \n3. Add new address at position");
-        print_text("\n4. Delete address at position \n5. Clear whole asset book \n6. Get address by pos");
+        print_text("\n4. Delete address at position \n5. Clear whole address book \n6. Get address by pos");
         print_text("\n7. Find address by name \n8. Find address by surname \n9. Find address by email \n10. Find address by phone number");
 }
 
