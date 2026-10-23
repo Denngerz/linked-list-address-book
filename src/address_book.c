@@ -80,7 +80,7 @@ int address_book_init(AddressBook *book, const char *file_path){
 
 fail:
     fclose(fptr);
-    address_book_clear(book);
+    free_all_nodes(book->list);
     return 1;
 }
 
