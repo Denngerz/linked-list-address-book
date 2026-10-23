@@ -22,7 +22,7 @@ int main(void){
     }
 
     char buffer[512];
-    char* path = create_path(buffer, sizeof(buffer));
+    char* path = build_address_book_path(buffer, sizeof(buffer));
     if(path == NULL){
         return 1;
     }
