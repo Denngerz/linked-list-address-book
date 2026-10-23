@@ -46,6 +46,7 @@ int address_book_init(AddressBook *book, const char *file_path){
     book->list = create_single_linked_list();
 
     if(book->list == NULL){
+        fprintf(stderr, "address_book_init: unable to create list: %s\n", list_get_error_string(MEMORY_E));
         return 1;
     }
 
@@ -91,11 +92,14 @@ uint8_t address_book_add(AddressBook *book, Address *addr){
 
     Node *nodeptr = create_node();
     if(nodeptr == NULL){
+        fprintf(stderr, "address_book_add: unable to create node: %s\n", list_get_error_string(MEMORY_E));
         return 1;
     }
 
     nodeptr->data = addr;
-    if(append_node(book->list, nodeptr) != 0){
+    int status = append_node(book->list, nodeptr);
+    if(status != LIST_SUCCESS){
+        fprintf(stderr, "address_book_add: %s\n", list_get_error_string(status));
         free(nodeptr);
         return 1;
     }
@@ -111,11 +115,14 @@ uint8_t address_book_add_at(AddressBook *book, Address *addr, int pos){
 
     Node *nodeptr = create_node();
     if(nodeptr == NULL){
+        fprintf(stderr, "address_book_add_at: unable to create node: %s\n", list_get_error_string(MEMORY_E));
         return 1;
     }
 
     nodeptr->data = addr;
-    if(insert_node(book->list, nodeptr, pos) != 0){
+    int status = insert_node(book->list, nodeptr, pos);
+    if(status != LIST_SUCCESS){
+        fprintf(stderr, "address_book_add_at: %s\n", list_get_error_string(status));
         free(nodeptr);
         return 1;
     }
@@ -129,7 +136,9 @@ uint8_t address_book_delete_at(AddressBook *book, int pos){
         return 1;
     }
 
-    if(pop_node_at(book->list, pos) != 0){
+    int status = pop_node_at(book->list, pos);
+    if(status != LIST_SUCCESS){
+        fprintf(stderr, "address_book_delete_at: %s\n", list_get_error_string(status));
         return 1;
     }
 
@@ -146,7 +155,9 @@ uint8_t address_book_clear(AddressBook *book){
         return 0;
     }
 
-    if(free_all_nodes(book->list) != 0){
+    int status = free_all_nodes(book->list);
+    if(status != LIST_SUCCESS){
+        fprintf(stderr, "address_book_clear: %s\n", list_get_error_string(status));
         return 1;
     }
 
@@ -161,7 +172,13 @@ uint8_t address_book_remove_all(AddressBook *book){
         return 1;
     }
 
-    return free_all_nodes(book->list);
+    int status = free_all_nodes(book->list);
+    if(status != LIST_SUCCESS){
+        fprintf(stderr, "address_book_remove_all: %s\n", list_get_error_string(status));
+        return 1;
+    }
+
+    return 0;
 }
 
 Address *address_book_get_at(const AddressBook *book, int pos){
@@ -171,11 +188,12 @@ Address *address_book_get_at(const AddressBook *book, int pos){
     }
 
     Node *nodeptr = get_node_at(book->list, pos);
-    if(nodeptr != NULL){
-        return nodeptr->data;
+    if(nodeptr == NULL){
+        fprintf(stderr, "address_book_get_at: %s\n", list_get_error_string(BAD_FUNC_ARG));
+        return NULL;
     }
 
-    return NULL;
+    return nodeptr->data;
 }
 
 static const char *get_name(const Address *a){return a->name;}
